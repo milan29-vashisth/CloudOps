@@ -1,0 +1,87 @@
+
+# CloudOps Application CI Pipeline
+
+trigger:
+  branches:
+    include:
+      - main
+
+pr:
+  branches:
+    include:
+      - main
+
+pool:
+  name: Default  # Replace if your Linux agent uses another pool
+
+variables:
+  appName: 'cloudops-app'
+  dockerImage: 'cloudops-app'
+  nodeVersion: '22'
+
+stages:
+
+# -----------------------------------
+# Stage 1: Application Build and Test
+# -----------------------------------
+- stage: BuildAndTest
+  displayName: 'Build and Test Application'
+
+  jobs:
+  - job: NodeBuild
+    displayName: 'Node.js Build'
+
+    steps:
+    - checkout: self
+
+    - task: NodeTool@0
+      displayName: 'Install Node.js'
+      inputs:
+        versionSpec: '$(nodeVersion)'
+
+    - script: |
+        echo "Installing dependencies..."
+        npm ci
+      displayName: 'Install Dependencies'
+
+    - script: |
+        echo "Running application tests..."
+        npm test
+      displayName: 'Run Unit Tests'
+
+    - script: |
+        echo "Checking application files..."
+        node --check app.js
+      displayName: 'Validate Node.js Application'
+
+# -----------------------------------
+# Stage 2: Docker Build
+# -----------------------------------
+- stage: DockerBuild
+  displayName: 'Build Docker Image'
+  dependsOn: BuildAndTest
+
+  jobs:
+  - job: DockerBuildJob
+    displayName: 'Docker Image Build'
+
+    steps:
+    - checkout: self
+
+    - script: |
+        echo "Docker version:"
+        docker --version
+
+        echo "Building Docker image..."
+        docker build \
+          -t $(dockerImage):$(Build.BuildId) \
+          -t $(dockerImage):latest .
+
+        echo "Docker images:"
+        docker images $(dockerImage)
+      displayName: 'Build and Verify Docker Image'
+
+    - script: |
+        echo "Checking running containers..."
+        docker ps
+      displayName: 'Verify Docker Environment'
