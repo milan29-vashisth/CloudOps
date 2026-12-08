@@ -1,0 +1,150 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+    <aside class="sidebar">
+        <div class="brand">
+            <span class="brand-icon">☁</span>
+            <span>CloudOps</span>
+        </div>
+
+        <p class="menu-title">WORKSPACE</p>
+
+        <nav>
+            <a class="active" href="/">Dashboard</a>
+            <a href="#services">Cloud Services</a>
+            <a href="#deployments">Deployments</a>
+            <a href="#monitoring">Monitoring</a>
+            <a href="/health" target="_blank">Health API</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <span>Environment</span>
+            <strong><%= environment %></strong>
+        </div>
+    </aside>
+
+    <main class="main">
+        <header class="topbar">
+            <div>
+                <p class="eyebrow">CLOUD MANAGEMENT</p>
+                <h1>Infrastructure Dashboard</h1>
+                <p class="subtitle">Monitor your cloud-native application platform.</p>
+            </div>
+
+            <div class="profile">
+                <span class="online"></span>
+                Platform Online
+            </div>
+        </header>
+
+        <section class="welcome">
+            <div>
+                <p class="eyebrow">CLOUDOPS PLATFORM</p>
+                <h2>Welcome to your Cloud Workspace</h2>
+                <p>Manage infrastructure, deployments and application health from one place.</p>
+            </div>
+            <div class="welcome-icon">☁</div>
+        </section>
+
+        <section class="stats">
+            <div class="stat-card">
+                <span>Total Services</span>
+                <h2><%= services.length %></h2>
+                <small>Configured services</small>
+            </div>
+
+            <div class="stat-card">
+                <span>Healthy Services</span>
+                <h2><%= services.filter(s => s.status === "Operational").length %></h2>
+                <small>All systems operational</small>
+            </div>
+
+            <div class="stat-card">
+                <span>Environment</span>
+                <h2 class="stat-text"><%= environment %></h2>
+                <small>Current application environment</small>
+            </div>
+
+            <div class="stat-card">
+                <span>Application</span>
+                <h2 class="stat-text">v1.0.0</h2>
+                <small>CloudOps Node.js</small>
+            </div>
+        </section>
+
+        <section class="section" id="services">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">PLATFORM</p>
+                    <h2>Cloud Services</h2>
+                </div>
+                <span class="status-badge">● All Operational</span>
+            </div>
+
+            <div class="service-grid">
+                <% services.forEach(service => { %>
+                    <div class="service-card">
+                        <div class="service-top">
+                            <span class="service-icon">
+                                <%= service.type === "Cloud" ? "☁" :
+                                    service.type === "Container" ? "◈" :
+                                    service.type === "Kubernetes" ? "⎈" : "⚙" %>
+                            </span>
+                            <span class="service-status">● <%= service.status %></span>
+                        </div>
+
+                        <h3><%= service.name %></h3>
+                        <p><%= service.type %> Platform</p>
+                    </div>
+                <% }); %>
+            </div>
+        </section>
+
+        <section class="section" id="deployments">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">DELIVERY</p>
+                    <h2>Deployment Overview</h2>
+                </div>
+            </div>
+
+            <div class="deployment-card">
+                <div>
+                    <strong>Node.js Application</strong>
+                    <p>Application deployment status</p>
+                </div>
+                <span class="status-badge">● Running Locally</span>
+            </div>
+        </section>
+
+        <section class="section" id="monitoring">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">OBSERVABILITY</p>
+                    <h2>Application Health</h2>
+                </div>
+            </div>
+
+            <div class="deployment-card">
+                <div>
+                    <strong>Health Check Endpoint</strong>
+                    <p>GET /health</p>
+                </div>
+                <a class="api-link" href="/health" target="_blank">View API →</a>
+            </div>
+        </section>
+
+        <footer>
+            CloudOps Platform · Built with Node.js and Express
+        </footer>
+    </main>
+</body>
+</html>
